@@ -72,13 +72,14 @@ Prefer the established pattern unless there's evidence for a deviation. When a d
 reinvents one, name the pattern and link its page:
 
 - The team's own design system components and patterns (its docs site or repo, from the
-  skill's Setup section).
+  skill's config).
 - GOV.UK Design System patterns (design-system.service.gov.uk/patterns) where the team's
   system has no equivalent yet. They're well researched for service journeys: question
   pages, check answers, confirmation pages, task list, addresses, dates, names, file
   upload.
 - Open design decisions: check the design system repo for open decision or proposal
   issues before calling something a deviation. The team may already be deciding it.
+  Skip this when the repo is `TBD` or `none`.
 
 A deviation is not a finding by itself. It is a finding when it costs users something
 (a custom date picker that can't be typed into) or costs the team something (a one-off
