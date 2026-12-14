@@ -15,9 +15,11 @@ cd ~/code/claude-career-skills
 ./install.sh job-hunt work-log todo   # or just the ones you want
 ```
 
-`install.sh` symlinks each skill folder (and `SETUP.md`) into `~/.claude/skills/`, so `git pull` updates them. It never overwrites a skill you already have with the same name; it tells you and skips it. Restart Claude Code afterwards.
+`install.sh` symlinks each skill folder (and `SETUP.md`) into `~/.claude/skills/`, so `git pull` updates them. Some skills need others to work (apply-to-job uses application-answers, and most job-search skills use job-hunt's setup); when you name skills, it links the ones they need too and says which skill needed them. It never overwrites a skill you already have with the same name; it tells you and skips it. Restart Claude Code afterwards.
 
 `git pull` doesn't pick up a renamed skill. If you installed `pr-review` before it became `dev-review`, delete the old link (`rm ~/.claude/skills/pr-review`) and re-run `./install.sh`. To keep your settings, rename `~/.claude/skill-config/pr-review.md` to `dev-review.md`.
+
+design-review used to keep its settings in a Setup section of its `SKILL.md`. If you filled that in, create `~/.claude/skill-config/design-review/config.md` from `design-review/templates/config.md` with those values, then, from your clone, run `git checkout -- design-review/SKILL.md` before you pull.
 
 To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "review this PR" (dev-review setup).
 
@@ -53,8 +55,8 @@ To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "
 | `address-review` | Works through review feedback on your PR: verifies every comment, agrees outcomes with you, fixes, drafts replies | None |
 | `dev-review` | Reviews a colleague's PR with your priorities and drafts comments for your OK | Asks your review focus, conventions and tone → `dev-review.md` |
 | `backlog-refinement` | Checks each backlog issue on a GitHub project board for accuracy, reality, relevance and duplicates | None |
-| `design-review` | Reviews a Figma design or prototype for accessibility and UX patterns, writes a numbered report per round and drafts the reply | None (keeps history in `design-review/reviews.json`) |
-| `status-update` | Writes standups and weekly updates from GitHub and Todoist activity | Asks work repos, audience and format |
+| `design-review` | Reviews a Figma design or prototype for accessibility and UX patterns, writes a numbered report per round and drafts the reply | Asks for your design system and issue boards when a review first needs them → `design-review/config.md` (keeps history in `design-review/reviews.json`) |
+| `status-update` | Writes standups and weekly updates from GitHub and Todoist activity | Asks work repos, audience and format → `status-update.md` |
 | `todo` | Adds, moves and completes Todoist tasks with one focus list per project and To Do / Doing / Blocked sections | Reads your Todoist projects and asks how work maps to them → `todo.md` |
 
 ## What the skills expect
@@ -87,9 +89,9 @@ Set recurring reminders (Todoist, calendar) to run these:
 
 ## Contributing
 
-Keep skills generic: anything about one person belongs in their `~/.claude/skill-config/`, gathered by a "First run" section. If you add a skill that needs settings, add a `templates/` file, a "First run" section that follows [SETUP.md](SETUP.md), and a row in SETUP.md's file table.
+Keep skills generic: anything about one person belongs in their `~/.claude/skill-config/`, gathered by a "First run" section. If your skill relies on another skill (reads its files, runs its setup or follows its steps), list it in a `requires:` line in the frontmatter, such as `requires: job-hunt, work-log`, so `install.sh` installs it too. If you add a skill that needs settings, add a `templates/` file, a "First run" section that follows [SETUP.md](SETUP.md), and a row in SETUP.md's file table.
 
-Before opening a PR, run `python3 tests/static_checks.py`. It checks every skill's frontmatter, template and cross-skill references, and that each config file a skill reads is listed in SETUP.md. To scan for your own details too, list them one per line in `tests/personal_terms.txt` (gitignored).
+Before opening a PR, run `python3 tests/static_checks.py` and `python3 -m unittest discover -s tests`. The static checks verify every skill's frontmatter, template and cross-skill references (including that each skill it relies on is in `requires:`), and that each config file a skill reads is listed in SETUP.md. To scan for your own details too, list them one per line in `tests/personal_terms.txt` (gitignored). The static checks, unit tests and ShellCheck run automatically on every PR. You can check all tracked shell scripts locally with `git ls-files -z -- '*.sh' | xargs -0 shellcheck`.
 
 ## License
 
