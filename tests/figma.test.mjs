@@ -15,8 +15,10 @@ function variables(locals, library = []) {
   const root = {children:[], findAll:() => [], resolvedVariableModes:{theme:'dark',base:'dark'}};
   const bound = {boundVariables:{fills:[alias('remote')], width:alias('width')}};
   return run('variables-and-frames', root, {
-    loadAllPagesAsync:async () => {},
-    root:{findAll:fn => [bound].filter(fn)},
+    root:{children:[[],[bound]].map(nodes => ({
+      async loadAsync(){ this.loaded = true; },
+      findAll(fn){ assert.ok(this.loaded); return nodes.filter(fn); },
+    }))},
     variables:{
       getLocalVariablesAsync:async () => locals,
       getVariableByIdAsync:async id => library.find(v => v.id === id) ?? null,

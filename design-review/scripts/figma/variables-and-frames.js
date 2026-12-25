@@ -20,8 +20,11 @@ function collect(binding){
   if(binding.type==='VARIABLE_ALIAS') ids.add(binding.id);
   else Object.values(binding).forEach(collect);
 }
-await figma.loadAllPagesAsync();
-for(const node of figma.root.findAll(n=>!!n.boundVariables)) collect(node.boundVariables);
+// use_figma supports loading individual pages but rejects loadAllPagesAsync.
+for(const page of figma.root.children){
+  await page.loadAsync();
+  for(const node of page.findAll(n=>!!n.boundVariables)) collect(node.boundVariables);
+}
 for(const id of ids) await lookup(id);
 
 const modes = new Map(Object.entries(ROOT.resolvedVariableModes || {}));
